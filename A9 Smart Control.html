@@ -1,0 +1,1714 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>A9 Smart Control</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Aplicativo neon para controlar o estojo de fones A9 Pro: conectar (com modo demonstração marcado como simulado), personalizar o display com fotos e temas, instalar apps simulados no estojo e usar a câmera remota. Parece um app de fones Bluetooth com bateria em anéis.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* A9 Smart Control — neon sobre azul-noite.
+   Cianos e magenta só como luz (bordas, brilho, anéis). Superfícies ficam escuras e fosca. */
+:root {
+  --bg: #04050b;
+  --text: #eef2ff;
+  --muted: #8c97bd;
+  --line: rgba(120, 140, 255, .16);
+  --cyan: #22f0ff;
+  --pink: #ff3df0;
+  --blue: #4a6bff;
+  --violet: #9b5cff;
+  --good: #38ffb0;
+  --warn: #ffc24a;
+  --bad: #ff5d7a;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font: 15px/1.5 var(--body); min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); position: relative; overflow-x: hidden; }
+[hidden] { display: none !important; }
+h1, h2, h3, .h { font-family: var(--display); }
+h1 { margin: 0; font-size: 1.7rem; line-height: 1.1; letter-spacing: -.02em; }
+h2 { margin: 0; font-size: 1.6rem; line-height: 1.1; letter-spacing: -.02em; }
+h3 { margin: 22px 0 10px; font-size: 1.05rem; letter-spacing: -.01em; }
+.h { font-size: 1.02rem; font-weight: 600; }
+p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+.muted { color: var(--muted); }
+.small { font-size: .82rem; }
+.center-text { text-align: center; }
+.row { display: flex; align-items: center; gap: 10px; }
+.between { justify-content: space-between; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.empty { padding: 4px 2px; }
+.eyebrow { font: 600 .7rem/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--cyan); text-shadow: 0 0 14px rgba(34, 240, 255, .6); }
+.section-head { display: grid; gap: 8px; padding: 6px 2px 0; }
+.link { color: var(--cyan); font-size: .88rem; font-weight: 500; }
+.center-link { display: block; text-align: center; padding: 4px; cursor: pointer; }
+
+.icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.big-icon { width: 46px; height: 46px; opacity: .45; }
+
+/* ---------- fundo ---------- */
+.bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.blob { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(80px); opacity: .5; animation: drift 22s ease-in-out infinite alternate; }
+.b1 { top: -35vmax; right: -25vmax; background: radial-gradient(circle, rgba(74, 107, 255, .55), transparent 65%); }
+.b2 { bottom: -40vmax; left: -30vmax; background: radial-gradient(circle, rgba(255, 61, 240, .28), transparent 65%); animation-duration: 28s; }
+.grid-floor { position: absolute; inset: 0; background-image: linear-gradient(rgba(120, 140, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 140, 255, .07) 1px, transparent 1px); background-size: 38px 38px; mask-image: radial-gradient(80% 60% at 50% 0%, #000, transparent 75%); -webkit-mask-image: radial-gradient(80% 60% at 50% 0%, #000, transparent 75%); }
+
+/* ---------- barra superior ---------- */
+.appbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); background: linear-gradient(180deg, rgba(4, 5, 11, .92), rgba(4, 5, 11, .6)); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand img { border-radius: 11px; box-shadow: 0 0 18px rgba(34, 240, 255, .35); }
+.brand strong { display: block; font: 600 1rem var(--display); letter-spacing: -.01em; }
+.brand small { color: var(--muted); font-size: .72rem; }
+.badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 99px; font: 600 .74rem var(--body); border: 1px solid; background: transparent; cursor: pointer; white-space: nowrap; transition: box-shadow .3s; }
+.badge i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+.badge.off { color: var(--muted); border-color: var(--line); }
+.badge.sim { color: var(--pink); border-color: rgba(255, 61, 240, .5); background: rgba(255, 61, 240, .08); box-shadow: 0 0 18px -4px rgba(255, 61, 240, .6); }
+.badge.live { color: var(--good); border-color: rgba(56, 255, 176, .5); background: rgba(56, 255, 176, .08); box-shadow: 0 0 18px -4px rgba(56, 255, 176, .6); }
+.badge.sim i, .badge.live i { animation: pulse 1.8s infinite; }
+
+/* ---------- estrutura ---------- */
+main { position: relative; z-index: 1; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); max-width: 640px; margin: 0 auto; }
+.view { display: flex; flex-direction: column; gap: 14px; animation: rise .45s var(--ease); }
+.card { position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; border-radius: 22px; background: linear-gradient(180deg, rgba(22, 28, 58, .72), rgba(9, 12, 26, .72)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(140deg, rgba(34, 240, 255, .5), rgba(120, 100, 255, .1) 42%, rgba(255, 61, 240, .38)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.card.notice { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.card.warn::before { background: linear-gradient(140deg, rgba(255, 194, 74, .5), rgba(255, 194, 74, .08)); }
+.card.warn { background: rgba(255, 194, 74, .05); }
+.card.sim::before { background: linear-gradient(140deg, rgba(255, 61, 240, .55), rgba(155, 92, 255, .12) 50%, rgba(34, 240, 255, .35)); }
+.notice-line { font-size: .84rem; color: var(--muted); }
+.tag { font: 700 .65rem/1 var(--display); letter-spacing: .12em; text-transform: uppercase; padding: 5px 8px; border-radius: 7px; color: var(--warn); background: rgba(255, 194, 74, .1); border: 1px solid rgba(255, 194, 74, .4); white-space: nowrap; }
+.tag.real { color: var(--good); background: rgba(56, 255, 176, .1); border-color: rgba(56, 255, 176, .45); }
+.tag.sim-tag { color: var(--pink); background: rgba(255, 61, 240, .1); border-color: rgba(255, 61, 240, .45); }
+.tag.muted-tag { color: var(--muted); background: transparent; border-color: var(--line); }
+
+/* ---------- botões ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); font: 600 .94rem var(--body); color: var(--text); background: rgba(24, 32, 66, .7); cursor: pointer; white-space: nowrap; transition: transform .15s var(--ease), box-shadow .25s, border-color .25s, background .25s; }
+.btn:active { transform: scale(.97); }
+.btn.primary { color: #021018; border-color: transparent; background: linear-gradient(135deg, var(--cyan), var(--blue)); box-shadow: 0 0 0 1px rgba(34, 240, 255, .4), 0 8px 28px -8px rgba(34, 240, 255, .75); }
+.btn.neon { border-color: rgba(255, 61, 240, .6); background: linear-gradient(135deg, rgba(255, 61, 240, .16), rgba(155, 92, 255, .16)); box-shadow: 0 0 22px -8px rgba(255, 61, 240, .8), inset 0 0 14px rgba(255, 61, 240, .1); }
+.btn.secondary:hover { border-color: var(--cyan); box-shadow: 0 0 18px -8px var(--cyan); }
+.btn.ghost { background: transparent; }
+.btn.small { min-height: 36px; padding: 0 12px; font-size: .82rem; border-radius: 10px; }
+.btn.block { width: 100%; }
+.btn.icon-btn { padding: 0; width: 52px; }
+.btn:disabled { opacity: .45; box-shadow: none; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* ---------- estojo ---------- */
+.hero { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 20px; overflow: hidden; }
+.stage { position: relative; flex: 0 0 auto; width: 170px; display: grid; place-items: center; margin-inline: auto; padding: 14px 0; }
+.halo { position: absolute; width: 200px; height: 200px; border-radius: 50%; background: conic-gradient(from 0deg, transparent, var(--cyan), transparent 30%, var(--pink), transparent 70%); filter: blur(20px); opacity: .55; animation: spin 9s linear infinite; }
+.halo.h2 { width: 150px; height: 150px; opacity: .35; animation-duration: 14s; animation-direction: reverse; }
+.hero-info { flex: 1 1 210px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.case { position: relative; width: 138px; padding: 11px; border-radius: 34px; background: linear-gradient(155deg, #243566, #0a1124 60%); border: 1px solid rgba(120, 160, 255, .35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 36px -8px rgba(34, 240, 255, .6), 0 26px 40px -22px #000; animation: float 6s ease-in-out infinite; }
+.case::after { content: ""; position: absolute; left: 18%; right: 18%; top: 4px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--cyan), transparent); opacity: .8; }
+.case.small-case { width: 104px; padding: 9px; border-radius: 28px; animation: none; }
+.case-screen { aspect-ratio: var(--ar, 3 / 4); border-radius: 22px; background: #03050a center / cover no-repeat; display: grid; place-items: center; overflow: hidden; position: relative; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.small-case .case-screen { border-radius: 19px; }
+.case-screen[data-empty]::after { content: "A9"; font: 700 1.7rem var(--display); background: linear-gradient(135deg, var(--cyan), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(34, 240, 255, .5)); }
+.status-row { display: flex; align-items: center; gap: 9px; font-size: .92rem; font-weight: 500; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #4b5575; }
+.dot.on { background: var(--good); box-shadow: 0 0 12px var(--good); }
+.dot.sim { background: var(--pink); box-shadow: 0 0 12px var(--pink); animation: pulse 1.8s infinite; }
+.dot.busy { background: var(--warn); animation: pulse 1s infinite; }
+.dot.err { background: var(--bad); }
+
+.rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ring { display: grid; justify-items: center; gap: 8px; text-align: center; min-width: 0; }
+.ring .dial { position: relative; width: min(92px, 100%); aspect-ratio: 1; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.ring circle { fill: none; stroke-width: 3.2; }
+.ring .track { stroke: rgba(120, 140, 255, .14); }
+.ring .val { stroke: url(#neonGrad); stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(34, 240, 255, .7)); transition: stroke-dasharray .9s var(--ease); }
+.ring.dashed .track { stroke-dasharray: 2 3; }
+.ring b { position: absolute; inset: 0; display: grid; place-content: center; font: 600 1.35rem var(--display); font-variant-numeric: tabular-nums; }
+.ring b small { font-size: .6em; opacity: .7; }
+.ring span { font-size: .76rem; color: var(--muted); }
+.rings.single { grid-template-columns: 1fr; }
+
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.tile { display: flex; flex-direction: column; gap: 3px; padding: 14px 12px; border-radius: 18px; background: rgba(14, 19, 40, .7); border: 1px solid var(--line); transition: transform .2s var(--ease), border-color .25s, box-shadow .25s; min-width: 0; }
+.tile:active { transform: scale(.96); }
+.tile:hover { border-color: rgba(34, 240, 255, .5); box-shadow: 0 0 24px -10px var(--cyan); }
+.tile strong { font: 600 .95rem var(--display); }
+.tile small { color: var(--muted); font-size: .74rem; }
+.ti { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 8px; color: var(--cyan); background: rgba(34, 240, 255, .08); border: 1px solid rgba(34, 240, 255, .3); box-shadow: 0 0 16px -6px var(--cyan); }
+
+/* ---------- editor ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips.center { justify-content: center; }
+.chip { min-height: 38px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: rgba(14, 19, 40, .7); color: var(--muted); font: 600 .84rem var(--body); cursor: pointer; transition: all .2s; }
+.chip[aria-pressed="true"] { color: #fff; border-color: var(--cyan); background: rgba(34, 240, 255, .12); box-shadow: 0 0 16px -6px var(--cyan), inset 0 0 12px rgba(34, 240, 255, .1); }
+.editor { display: grid; place-items: center; padding: 12px; border-radius: 18px; background: #03050a; border: 1px dashed rgba(120, 140, 255, .25); }
+.editor canvas { max-width: 100%; max-height: 52dvh; border-radius: 12px; touch-action: none; cursor: grab; box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 0 44px -12px var(--blue); }
+.zoom-row { display: flex; align-items: center; gap: 12px; }
+input[type="range"] { flex: 1; min-width: 0; height: 32px; accent-color: var(--cyan); }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px 10px; }
+.theme-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.theme-item .thumb { width: 100%; padding: 0; border-radius: 14px; border: 1px solid var(--line); background: #03050a center / cover; cursor: pointer; position: relative; aspect-ratio: 3 / 4; transition: transform .2s var(--ease), box-shadow .25s, border-color .25s; }
+.theme-item .thumb:hover { border-color: rgba(34, 240, 255, .6); box-shadow: 0 0 22px -8px var(--cyan); }
+.theme-item .thumb:active { transform: scale(.96); }
+.theme-item .thumb.active { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(34, 240, 255, .3), 0 0 26px -6px var(--cyan); }
+.theme-item .thumb.active::after { content: "Ativo"; position: absolute; left: 6px; bottom: 6px; font: 700 .62rem var(--display); letter-spacing: .08em; text-transform: uppercase; background: var(--cyan); color: #02121a; padding: 3px 7px; border-radius: 6px; }
+.theme-item span { font-size: .78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.theme-actions { display: flex; gap: 4px; }
+.theme-actions .btn { flex: 1; min-height: 34px; padding: 0 6px; font-size: .74rem; border-radius: 9px; }
+.history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.history li { display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--line); border-radius: 16px; background: rgba(14, 19, 40, .6); }
+.history img { width: 40px; height: 52px; object-fit: cover; border-radius: 9px; }
+.history div { min-width: 0; flex: 1; }
+.history strong { display: block; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history small { color: var(--muted); }
+
+/* ---------- câmera ---------- */
+.camera-frame { position: relative; aspect-ratio: 3 / 4; max-height: 60dvh; width: 100%; margin-inline: auto; background: #02040a; border-radius: 26px; overflow: hidden; box-shadow: 0 0 0 1px rgba(34, 240, 255, .35), 0 0 48px -14px var(--cyan), 0 0 80px -30px var(--pink); }
+.camera-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vf { position: absolute; width: 28px; height: 28px; border: 0 solid var(--cyan); filter: drop-shadow(0 0 6px var(--cyan)); pointer-events: none; }
+.vf.tl { top: 14px; left: 14px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 10px; }
+.vf.tr { top: 14px; right: 14px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 10px; }
+.vf.bl { bottom: 14px; left: 14px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 10px; }
+.vf.br { bottom: 14px; right: 14px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 10px; }
+.hud { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; font: 600 .66rem var(--display); letter-spacing: .14em; }
+.hud span { padding: 5px 9px; border-radius: 99px; background: rgba(2, 4, 10, .6); border: 1px solid rgba(34, 240, 255, .45); color: var(--cyan); backdrop-filter: blur(6px); }
+.cam-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; color: var(--muted); background: radial-gradient(circle at 50% 45%, rgba(74, 107, 255, .14), transparent 60%); }
+.countdown { position: absolute; inset: 0; display: grid; place-items: center; font: 700 9rem var(--display); color: #fff; text-shadow: 0 0 30px var(--cyan), 0 0 70px var(--pink); background: rgba(2, 4, 10, .35); animation: pop 1s var(--ease) infinite; }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.flash.go { animation: flash .35s ease-out; }
+.cam-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.shutter { position: relative; width: 78px; height: 78px; border-radius: 50%; border: 0; padding: 6px; cursor: pointer; background: conic-gradient(from 90deg, var(--cyan), var(--pink), var(--cyan)); box-shadow: 0 0 30px -4px var(--cyan), 0 0 50px -14px var(--pink); transition: transform .15s var(--ease); }
+.shutter span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #fff; border: 4px solid #04050b; transition: background .2s; }
+.shutter:active { transform: scale(.92); }
+.shutter.counting span { background: var(--bad); }
+.case-cam { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 8px 0; }
+.cam-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cs-off { position: relative; font-size: .64rem; color: var(--muted); text-align: center; padding: 0 6px; }
+.cam-screen.on .cs-off { display: none; }
+.sim-col { display: grid; gap: 8px; flex: 1; max-width: 150px; }
+.sim-btn { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px; border-radius: 14px; border: 1px solid rgba(255, 61, 240, .4); background: rgba(255, 61, 240, .07); color: var(--text); font: 600 .82rem var(--body); cursor: pointer; transition: box-shadow .2s, transform .15s; }
+.sim-btn:active { transform: scale(.96); box-shadow: 0 0 20px -4px var(--pink); }
+.sim-btn .icon { width: 19px; height: 19px; color: var(--pink); }
+.card.sim.locked .case-cam { opacity: .45; filter: grayscale(.6); pointer-events: none; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.photo { display: flex; flex-direction: column; gap: 6px; }
+.photo img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+
+/* ---------- apps ---------- */
+.apps { display: grid; gap: 12px; }
+.app { position: relative; display: grid; grid-template-columns: 56px 1fr; gap: 4px 14px; align-items: start; padding: 14px; border-radius: 20px; background: rgba(14, 19, 40, .7); border: 1px solid var(--line); transition: border-color .3s, box-shadow .3s; overflow: hidden; }
+.app.installed { border-color: rgba(56, 255, 176, .4); box-shadow: 0 0 26px -12px var(--good); }
+.app-ico { width: 56px; height: 56px; border-radius: 17px; display: grid; place-items: center; grid-row: span 2; background: linear-gradient(145deg, rgba(34, 240, 255, .2), rgba(255, 61, 240, .18)); border: 1px solid rgba(34, 240, 255, .4); box-shadow: 0 0 22px -6px var(--cyan); color: #fff; }
+.app-ico .icon { width: 28px; height: 28px; }
+.app h4 { margin: 0; font: 600 1rem var(--display); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.app p { color: var(--muted); font-size: .84rem; }
+.app-actions { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+.app-actions .btn { flex: 1; min-height: 42px; }
+.app-actions small { color: var(--muted); font-size: .76rem; }
+.progress { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: rgba(120, 140, 255, .14); overflow: hidden; margin-top: 8px; }
+.progress i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--pink)); box-shadow: 0 0 12px var(--cyan); transition: width .2s linear; }
+
+/* ---------- listas / config ---------- */
+.kv { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.kv li { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.kv li:last-child { border-bottom: 0; }
+.kv li span:first-child { color: var(--muted); flex: none; }
+.kv li span:last-child { text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.plain { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: .88rem; display: flex; flex-direction: column; gap: 6px; }
+.log { list-style: none; margin: 0; padding: 0; font-size: .82rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow: auto; }
+.log time { color: var(--cyan); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.mode-banner { border-radius: 14px; padding: 12px 14px; font-size: .88rem; border: 1px solid; }
+.mode-banner.off { color: var(--muted); border-color: var(--line); background: rgba(14, 19, 40, .5); }
+.mode-banner.sim { color: #ffc4f8; background: rgba(255, 61, 240, .08); border-color: rgba(255, 61, 240, .45); }
+.mode-banner.live { color: var(--good); background: rgba(56, 255, 176, .08); border-color: rgba(56, 255, 176, .45); }
+.mode-banner.err { color: var(--bad); background: rgba(255, 93, 122, .08); border-color: rgba(255, 93, 122, .4); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: .92rem; }
+.switch input[type="checkbox"] { width: 48px; height: 28px; appearance: none; -webkit-appearance: none; border-radius: 99px; background: rgba(120, 140, 255, .16); position: relative; cursor: pointer; transition: background .25s, box-shadow .25s; flex: none; }
+.switch input[type="checkbox"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .25s var(--ease); }
+.switch input[type="checkbox"]:checked { background: linear-gradient(135deg, var(--cyan), var(--blue)); box-shadow: 0 0 16px -4px var(--cyan); }
+.switch input[type="checkbox"]:checked::after { transform: translateX(20px); }
+select { background: rgba(14, 19, 40, .9); color: var(--text); border: 1px solid var(--line); border-radius: 10px; min-height: 40px; padding: 0 10px; font: inherit; max-width: 55%; }
+
+/* ---------- navegação ---------- */
+.tabbar { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; max-width: 616px; margin-inline: auto; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; border-radius: 24px; background: rgba(8, 11, 24, .82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(120, 140, 255, .22); box-shadow: 0 18px 40px -12px #000, 0 0 30px -14px var(--cyan); }
+.tabbar a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 7px; font: 500 .66rem var(--body); color: var(--muted); border-radius: 18px; transition: color .2s; }
+.tabbar a[aria-current="page"] { color: var(--cyan); background: rgba(34, 240, 255, .08); }
+.tabbar a[aria-current="page"] .icon { filter: drop-shadow(0 0 7px var(--cyan)); }
+.tabbar a[aria-current="page"]::after { content: ""; position: absolute; bottom: 2px; width: 18px; height: 2px; border-radius: 2px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+/* ---------- folha de conexão ---------- */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(2, 3, 8, .72); backdrop-filter: blur(6px); animation: fade .25s; }
+.sheet { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 12px 18px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; background: linear-gradient(180deg, #111838, #070a18); border: 1px solid rgba(34, 240, 255, .3); border-bottom: 0; box-shadow: 0 -20px 60px -20px var(--cyan); animation: slide .35s var(--ease); }
+.sheet h2 { text-align: center; font-size: 1.3rem; }
+.grab { width: 44px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .2); margin: 0 auto 4px; }
+.radar { position: relative; width: 150px; height: 150px; margin: 4px auto; display: grid; place-items: center; color: var(--cyan); }
+.radar .icon { width: 38px; height: 38px; filter: drop-shadow(0 0 10px var(--cyan)); }
+.radar i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(34, 240, 255, .5); animation: ping 2.8s ease-out infinite; opacity: 0; }
+.radar i:nth-child(2) { animation-delay: .9s; }
+.radar i:nth-child(3) { animation-delay: 1.8s; }
+.radar.idle i { animation-play-state: paused; opacity: .25; transform: scale(.8); }
+.radar.demo { color: var(--pink); }
+.radar.demo i { border-color: rgba(255, 61, 240, .6); }
+
+.toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); z-index: 80; transform: translate(-50%, 12px); opacity: 0; width: max-content; max-width: min(92vw, 480px); padding: 12px 16px; border-radius: 14px; background: rgba(14, 22, 54, .96); border: 1px solid var(--cyan); box-shadow: 0 0 26px -8px var(--cyan); font-size: .88rem; transition: opacity .25s, transform .25s var(--ease); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast[data-kind="error"] { border-color: var(--bad); box-shadow: 0 0 26px -8px var(--bad); }
+.toast[data-kind="ok"] { border-color: var(--good); box-shadow: 0 0 26px -8px var(--good); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes float { 50% { transform: translateY(-6px); } }
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes drift { to { transform: translate(6vmax, 5vmax) scale(1.1); } }
+@keyframes pop { from { transform: scale(1.25); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+@keyframes flash { from { opacity: .9; } to { opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes slide { from { transform: translateY(100%); } }
+@keyframes ping { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(1.25); opacity: 0; } }
+
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (max-width: 360px) { .rings { gap: 4px; } .ring b { font-size: 1.1rem; } }
+@media (min-width: 560px) { .theme-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); } }
+
+</style>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="neonGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22f0ff"/><stop offset="1" stop-color="#ff3df0"/></linearGradient>
+      <linearGradient id="neonGrad2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a6bff"/><stop offset="1" stop-color="#22f0ff"/></linearGradient>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+      <symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h10M20 6h0M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16.5" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></symbol>
+      <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6M20 10a8 8 0 0 0-14-3M4 14a8 8 0 0 0 14 3"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="grid-floor"></i></div>
+
+  <header class="appbar">
+    <div class="brand">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzA3MGIxNCIvPjxyZWN0IHg9IjQxIiB5PSI0MSIgd2lkdGg9IjQzMCIgaGVpZ2h0PSI0MzAiIHJ4PSIxMTIiIGZpbGw9IiMwZTFiMzYiIHN0cm9rZT0iIzJmN2JmZiIgc3Ryb2tlLXdpZHRoPSI3Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSIyMDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFkM2Y3YSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHRleHQgeD0iMjU2IiB5PSIyOTAiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksQXJpYWwiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iMTcwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIj5BOTwvdGV4dD48cmVjdCB4PSIyMDUiIHk9IjM1OCIgd2lkdGg9IjEwMiIgaGVpZ2h0PSIxMyIgcng9IjUiIGZpbGw9IiMzNWQwZmYiLz48L3N2Zz4=" alt="" width="36" height="36">
+      <div><strong>A9 Smart Control</strong><small>Estojo A9 Pro</small></div>
+    </div>
+    <button id="modeBadge" class="badge off" aria-label="Estado da conexão"><i></i><span>Desconectado</span></button>
+  </header>
+
+  <main id="app">
+    <!-- ============ INÍCIO ============ -->
+    <section class="view" data-view="home" hidden>
+      <div class="card hero">
+        <div class="stage">
+          <i class="halo"></i><i class="halo h2"></i>
+          <div class="case" id="homeCase"><div class="case-screen" data-case-screen></div></div>
+        </div>
+        <div class="hero-info">
+          <div class="row"><span class="eyebrow">Meu dispositivo</span><span class="tag sim-tag" id="heroTag" hidden>Simulado</span></div>
+          <h1 id="deviceName">A9 Pro</h1>
+          <div class="status-row"><span class="dot" id="connDot"></span><span id="connText">Desconectado</span></div>
+          <p class="muted small" id="deviceSub">Conecte o estojo para ver o estado dele aqui.</p>
+          <button class="btn primary block" id="connectBtn"><svg class="icon"><use href="#i-bluetooth"/></svg><span>Conectar dispositivo</span></button>
+          <a class="link" href="#/bluetooth" id="manageLink" hidden>Gerenciar conexão</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row between"><strong class="h">Bateria</strong><span class="tag" id="batteryTag">Sem dados</span></div>
+        <div class="rings" id="rings"></div>
+        <p class="muted small" id="batteryNote"></p>
+      </div>
+
+      <div class="tiles">
+        <a class="tile" href="#/display"><span class="ti"><svg class="icon"><use href="#i-image"/></svg></span><strong>Display</strong><small>Fotos e temas</small></a>
+        <a class="tile" href="#/camera"><span class="ti"><svg class="icon"><use href="#i-camera"/></svg></span><strong>Câmera</strong><small>Remota</small></a>
+        <a class="tile" href="#/apps"><span class="ti"><svg class="icon"><use href="#i-grid"/></svg></span><strong>Apps</strong><small>Do estojo</small></a>
+      </div>
+
+      <div class="card notice" id="installCard" hidden>
+        <div><strong>Instalar o app</strong><p class="muted small">Abra em tela cheia, direto da tela inicial.</p></div>
+        <button class="btn secondary" data-install>Instalar</button>
+      </div>
+
+      <div class="card notice warn"><p class="small"><strong>Protótipo.</strong> O envio de temas, a instalação de apps e o controle da câmera pelo estojo só existem como simulação. O protocolo real do A9 Pro ainda não foi identificado.</p></div>
+    </section>
+
+    <!-- ============ DISPLAY ============ -->
+    <section class="view" data-view="display" hidden>
+      <div class="section-head"><p class="eyebrow">Módulo 1</p><h2>Personalizar display</h2></div>
+
+      <div class="card">
+        <div class="chips" id="presetChips" role="group" aria-label="Proporção do display"></div>
+        <p class="muted small">Proporção estimada: o tamanho real do display do A9 Pro ainda não foi confirmado.</p>
+        <div class="editor"><canvas id="editorCanvas" aria-label="Editor de imagem"></canvas></div>
+        <div class="zoom-row">
+          <small>Zoom</small>
+          <input type="range" id="zoomRange" min="1" max="5" step="0.01" value="1" aria-label="Zoom">
+          <button class="btn ghost small" id="resetEdit">Centralizar</button>
+        </div>
+        <p class="muted small">Arraste para posicionar. Use dois dedos para ampliar.</p>
+        <label class="btn primary block" for="photoInput"><svg class="icon"><use href="#i-upload"/></svg><span>Escolher foto da galeria</span></label>
+        <input id="photoInput" type="file" accept="image/*" hidden>
+        <div class="grid2">
+          <button class="btn secondary" id="saveThemeBtn">Salvar tema</button>
+          <button class="btn primary" id="applyThemeBtn"><svg class="icon"><use href="#i-check"/></svg><span>Aplicar tema</span></button>
+        </div>
+        <p class="notice-line" id="themeMsg">Aplicar muda só a prévia no app. Nada é enviado ao estojo.</p>
+      </div>
+
+      <h3>Galeria de temas</h3>
+      <div class="theme-grid" id="galleryGrid"></div>
+
+      <h3>Meus temas</h3>
+      <div class="theme-grid" id="savedGrid"></div>
+      <p class="muted small empty" id="savedEmpty">Nenhum tema salvo ainda.</p>
+
+      <div class="row between"><h3>Histórico</h3><button class="btn ghost small" id="clearHistory">Limpar</button></div>
+      <ul class="history" id="historyList"></ul>
+      <p class="muted small empty" id="historyEmpty">Os temas aplicados aparecem aqui.</p>
+    </section>
+
+    <!-- ============ CÂMERA ============ -->
+    <section class="view" data-view="camera" hidden>
+      <div class="section-head"><p class="eyebrow">Módulo 2</p><h2>Câmera remota</h2></div>
+
+      <div class="camera-frame">
+        <video id="camVideo" playsinline muted autoplay></video>
+        <i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i>
+        <div class="hud" id="camHud" hidden><span id="hudFacing">TRASEIRA</span><span id="hudTimer">SEM TIMER</span></div>
+        <div class="cam-empty" id="camEmpty"><svg class="icon big-icon"><use href="#i-camera"/></svg><p>A câmera está desligada</p></div>
+        <div class="countdown" id="countdown" hidden></div>
+        <div class="flash" id="flash"></div>
+      </div>
+      <p class="notice-line" id="camMsg">A câmera só liga depois da sua autorização.</p>
+
+      <div class="chips center" id="timerChips" role="group" aria-label="Temporizador"></div>
+
+      <div class="cam-controls">
+        <button class="btn secondary" id="camToggle">Ligar câmera</button>
+        <button class="shutter" id="shutterBtn" aria-label="Tirar foto"><span></span></button>
+        <button class="btn secondary icon-btn" id="camFlip" aria-label="Trocar câmera"><svg class="icon"><use href="#i-flip"/></svg></button>
+      </div>
+      <label class="link center-link" for="sysCam">Não abriu? Usar o app de câmera do celular</label>
+      <input id="sysCam" type="file" accept="image/*" capture="environment" hidden>
+
+      <div class="card sim" id="caseCard">
+        <div class="row between"><strong class="h">Prévia no estojo</strong><span class="tag sim-tag">Simulação</span></div>
+        <div class="case-cam">
+          <div class="case small-case"><div class="case-screen cam-screen"><video id="caseVideo" playsinline muted autoplay></video><span class="cs-off" id="caseOff">Câmera desligada</span></div></div>
+          <div class="sim-col">
+            <button class="sim-btn" id="simShoot"><svg class="icon"><use href="#i-camera"/></svg>Disparar</button>
+            <button class="sim-btn" id="simTimer"><svg class="icon"><use href="#i-timer"/></svg><span id="simTimerLabel">Sem timer</span></button>
+            <button class="sim-btn" id="simFlip"><svg class="icon"><use href="#i-flip"/></svg>Trocar</button>
+          </div>
+        </div>
+        <p class="muted small" id="caseHint">Estes botões imitam o estojo. O estojo real ainda não controla o app.</p>
+        <a class="btn secondary block" href="#/apps" id="caseInstallBtn" hidden><svg class="icon"><use href="#i-grid"/></svg><span>Instalar o app Câmera remota no estojo</span></a>
+      </div>
+
+      <div class="card">
+        <div class="row between"><strong class="h">Fotos desta sessão</strong><small class="muted" id="autoSaveNote"></small></div>
+        <div class="photos" id="photoStrip"></div>
+        <p class="muted small empty" id="photosEmpty">Nenhuma foto ainda.</p>
+      </div>
+    </section>
+
+    <!-- ============ APPS ============ -->
+    <section class="view" data-view="apps" hidden>
+      <div class="section-head"><p class="eyebrow">Módulo 5</p><h2>Apps do estojo</h2></div>
+      <div class="card" id="appsStatus"></div>
+      <div class="apps" id="appsGrid"></div>
+      <div class="card notice warn"><p class="small"><strong>Simulação.</strong> Instalar apps no firmware do estojo depende de um protocolo que ainda não conhecemos. Aqui a instalação só funciona no modo demonstração e não grava nada em nenhum aparelho.</p></div>
+    </section>
+
+    <!-- ============ BLUETOOTH ============ -->
+    <section class="view" data-view="bluetooth" hidden>
+      <div class="section-head"><p class="eyebrow">Módulo 3</p><h2>Conexão Bluetooth</h2></div>
+
+      <div class="card">
+        <div class="mode-banner" id="btBanner"></div>
+        <button class="btn primary block" id="scanBtn"><svg class="icon"><use href="#i-bluetooth"/></svg><span>Conectar dispositivo</span></button>
+        <button class="btn secondary block" id="disconnectBtn" hidden>Desconectar</button>
+        <ul class="kv" id="btInfo"></ul>
+      </div>
+
+      <div class="card">
+        <strong class="h">Como funciona</strong>
+        <ul class="plain">
+          <li>No Bluetooth real, o Chrome abre a lista de dispositivos próximos. O app só vê o que você escolher.</li>
+          <li>Só aparecem dispositivos Bluetooth LE. Muitos estojos de fone usam Bluetooth clássico e podem não aparecer.</li>
+          <li>Depois de conectar, o app lê só bateria e informações padrão, se o aparelho oferecer.</li>
+          <li>Nenhum comando, imagem ou tema é enviado ao estojo.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <strong class="h">Registro da camada Bluetooth</strong>
+        <ul class="log" id="btLog"></ul>
+        <p class="muted small empty" id="btLogEmpty">Sem eventos.</p>
+      </div>
+    </section>
+
+    <!-- ============ CONFIGURAÇÕES ============ -->
+    <section class="view" data-view="settings" hidden>
+      <div class="section-head"><p class="eyebrow">Módulo 4</p><h2>Configurações</h2></div>
+
+      <div class="card">
+        <strong class="h">Dispositivo</strong>
+        <ul class="kv" id="settingsDevice"></ul>
+      </div>
+
+      <div class="card">
+        <strong class="h">Preferências</strong>
+        <label class="switch"><span>Proporção do display</span><select id="prefPreset"></select></label>
+        <label class="switch"><span>Reduzir animações</span><input type="checkbox" id="prefMotion"></label>
+        <label class="switch"><span>Vibração no temporizador</span><input type="checkbox" id="prefHaptics"></label>
+        <label class="switch"><span>Baixar foto automaticamente</span><input type="checkbox" id="prefAutoSave"></label>
+      </div>
+
+      <div class="card">
+        <strong class="h">Dados salvos</strong>
+        <ul class="kv" id="settingsData"></ul>
+        <div class="grid2">
+          <button class="btn secondary" id="clearThemes">Apagar temas</button>
+          <button class="btn secondary" id="resetPrefs">Restaurar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong class="h">Aplicativo</strong>
+        <ul class="kv" id="settingsApp"></ul>
+        <button class="btn secondary block" data-install hidden>Instalar app</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Seções">
+    <a href="#/home" data-nav="home"><svg class="icon"><use href="#i-home"/></svg><span>Início</span></a>
+    <a href="#/display" data-nav="display"><svg class="icon"><use href="#i-image"/></svg><span>Display</span></a>
+    <a href="#/camera" data-nav="camera"><svg class="icon"><use href="#i-camera"/></svg><span>Câmera</span></a>
+    <a href="#/apps" data-nav="apps"><svg class="icon"><use href="#i-grid"/></svg><span>Apps</span></a>
+    <a href="#/settings" data-nav="settings"><svg class="icon"><use href="#i-settings"/></svg><span>Ajustes</span></a>
+  </nav>
+
+  <!-- Folha de conexão -->
+  <div class="sheet-backdrop" id="sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="grab"></div>
+      <h2 id="sheetTitle">Conectar dispositivo</h2>
+      <div class="radar" id="radar"><i></i><i></i><i></i><svg class="icon"><use href="#i-bluetooth"/></svg></div>
+      <p class="muted center-text" id="sheetText">Escolha como conectar.</p>
+      <button class="btn primary block" id="sheetReal"><svg class="icon"><use href="#i-bluetooth"/></svg><span>Procurar via Bluetooth</span></button>
+      <button class="btn neon block" id="sheetDemo"><svg class="icon"><use href="#i-sparkle"/></svg><span>Modo demonstração</span></button>
+      <p class="muted small center-text">A demonstração mostra como o app fica conectado. Tudo nela é simulado e vem marcado como tal.</p>
+      <button class="btn ghost block" id="sheetClose">Cancelar</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  
+<script>
+(() => {
+  // ../a9/js/store.js
+  var PRESETS = {
+    portrait34: { label: "Retrato 3:4", w: 3, h: 4 },
+    square: { label: "Quadrado 1:1", w: 1, h: 1 },
+    landscape43: { label: "Paisagem 4:3", w: 4, h: 3 },
+    tall916: { label: "Alto 9:16", w: 9, h: 16 }
+  };
+  var PREFS_KEY = "a9.prefs.v1";
+  var DEFAULTS = {
+    preset: "portrait34",
+    activeThemeId: null,
+    reduceMotion: false,
+    haptics: true,
+    autoSavePhotos: true,
+    timer: 3,
+    installedApps: []
+  };
+  var memory = null;
+  function readPrefs() {
+    try {
+      return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") };
+    } catch {
+      return { ...DEFAULTS, ...memory || {} };
+    }
+  }
+  var prefs = Object.assign(new EventTarget(), {
+    get() {
+      return readPrefs();
+    },
+    set(patch) {
+      const next = { ...readPrefs(), ...patch };
+      memory = next;
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      } catch {
+      }
+      this.dispatchEvent(new CustomEvent("change", { detail: next }));
+      return next;
+    },
+    reset() {
+      memory = null;
+      try {
+        localStorage.removeItem(PREFS_KEY);
+      } catch {
+      }
+      this.dispatchEvent(new CustomEvent("change", { detail: readPrefs() }));
+    }
+  });
+  var dbPromise;
+  function openDb() {
+    dbPromise ??= new Promise((resolve, reject) => {
+      const req = indexedDB.open("a9-smart-control", 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        db.createObjectStore("themes", { keyPath: "id" });
+        db.createObjectStore("history", { keyPath: "id" });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbPromise;
+  }
+  async function run(store, mode, fn) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(store, mode);
+      const request = fn(tx.objectStore(store));
+      tx.oncomplete = () => resolve(request?.result);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+  function collection(name) {
+    return {
+      all: async () => (await run(name, "readonly", (s) => s.getAll()) || []).sort((a, b) => b.createdAt - a.createdAt),
+      get: (id) => run(name, "readonly", (s) => s.get(id)),
+      put: (item) => run(name, "readwrite", (s) => s.put(item)),
+      remove: (id) => run(name, "readwrite", (s) => s.delete(id)),
+      clear: () => run(name, "readwrite", (s) => s.clear())
+    };
+  }
+  var themes = collection("themes");
+  var history = collection("history");
+  var uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  // ../a9/js/ui.js
+  var $ = (sel, root = document) => root.querySelector(sel);
+  var $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  var dateFmt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  var formatDate = (ts) => dateFmt.format(ts);
+  var toastTimer;
+  function toast(message, kind = "info") {
+    const el = $("#toast");
+    el.textContent = message;
+    el.dataset.kind = kind;
+    el.hidden = false;
+    requestAnimationFrame(() => el.classList.add("show"));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove("show");
+      setTimeout(() => el.hidden = true, 250);
+    }, 3800);
+  }
+  function vibrate(pattern) {
+    try {
+      navigator.vibrate?.(pattern);
+    } catch {
+    }
+  }
+  function thumbFrom(canvas, width = 160) {
+    const t = document.createElement("canvas");
+    t.width = width;
+    t.height = Math.round(width * canvas.height / canvas.width);
+    t.getContext("2d").drawImage(canvas, 0, 0, t.width, t.height);
+    return t.toDataURL("image/jpeg", 0.75);
+  }
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1e4);
+  }
+
+  // ../a9/js/editor.js
+  var ImageEditor = class extends EventTarget {
+    constructor(canvas, width = 480) {
+      super();
+      this.c = canvas;
+      this.ctx = canvas.getContext("2d");
+      this.W = width;
+      this.img = null;
+      this.zoom = 1;
+      this.cx = 0;
+      this.cy = 0;
+      this.pointers = /* @__PURE__ */ new Map();
+      this.setAspect(3, 4);
+      this.bind();
+    }
+    get H() {
+      return this.c.height;
+    }
+    setAspect(w, h) {
+      this.c.width = this.W;
+      this.c.height = Math.round(this.W * h / w);
+      this.c.style.aspectRatio = `${w} / ${h}`;
+      this.reset();
+    }
+    async load(src) {
+      const blob = typeof src === "string" ? await (await fetch(src)).blob() : src;
+      this.img = await createImageBitmap(blob);
+      this.reset();
+      this.emit("load");
+    }
+    clear() {
+      this.img = null;
+      this.reset();
+    }
+    reset() {
+      this.zoom = 1;
+      this.cx = this.W / 2;
+      this.cy = this.H / 2;
+      this.draw();
+      this.emit("zoom");
+    }
+    get scale() {
+      if (!this.img) return 1;
+      return Math.max(this.W / this.img.width, this.H / this.img.height) * this.zoom;
+    }
+    clamp() {
+      if (!this.img) return;
+      const hw = this.img.width * this.scale / 2;
+      const hh = this.img.height * this.scale / 2;
+      this.cx = Math.min(hw, Math.max(this.W - hw, this.cx));
+      this.cy = Math.min(hh, Math.max(this.H - hh, this.cy));
+    }
+    setZoom(z, fx = this.W / 2, fy = this.H / 2) {
+      const next = Math.min(5, Math.max(1, z));
+      const k = next / this.zoom;
+      this.cx = fx + (this.cx - fx) * k;
+      this.cy = fy + (this.cy - fy) * k;
+      this.zoom = next;
+      this.clamp();
+      this.draw();
+      this.emit("zoom");
+    }
+    draw() {
+      const { ctx, W, H } = this;
+      ctx.fillStyle = "#05080f";
+      ctx.fillRect(0, 0, W, H);
+      if (!this.img) {
+        ctx.fillStyle = "#4b5d80";
+        ctx.font = "600 22px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Escolha uma foto ou tema", W / 2, H / 2);
+        return;
+      }
+      this.clamp();
+      const s = this.scale;
+      const w = this.img.width * s;
+      const h = this.img.height * s;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(this.img, this.cx - w / 2, this.cy - h / 2, w, h);
+    }
+    export(quality = 0.9) {
+      return this.c.toDataURL("image/jpeg", quality);
+    }
+    emit(type) {
+      this.dispatchEvent(new CustomEvent(type));
+    }
+    toCanvasPoint(e) {
+      const r = this.c.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * this.W / r.width, y: (e.clientY - r.top) * this.H / r.height };
+    }
+    bind() {
+      const c = this.c;
+      c.addEventListener("pointerdown", (e) => {
+        if (!this.img) return;
+        c.setPointerCapture(e.pointerId);
+        this.pointers.set(e.pointerId, this.toCanvasPoint(e));
+        this.pinch = null;
+      });
+      c.addEventListener("pointermove", (e) => {
+        if (!this.pointers.has(e.pointerId)) return;
+        const prev = this.pointers.get(e.pointerId);
+        const cur = this.toCanvasPoint(e);
+        this.pointers.set(e.pointerId, cur);
+        if (this.pointers.size === 1) {
+          this.cx += cur.x - prev.x;
+          this.cy += cur.y - prev.y;
+          this.draw();
+          this.emit("edit");
+        } else if (this.pointers.size === 2) {
+          const [a, b] = [...this.pointers.values()];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+          if (this.pinch) {
+            this.cx += mid.x - this.pinch.mid.x;
+            this.cy += mid.y - this.pinch.mid.y;
+            this.setZoom(this.zoom * (dist / this.pinch.dist), mid.x, mid.y);
+            this.emit("edit");
+          }
+          this.pinch = { dist, mid };
+        }
+      });
+      const end = (e) => {
+        this.pointers.delete(e.pointerId);
+        this.pinch = null;
+      };
+      c.addEventListener("pointerup", end);
+      c.addEventListener("pointercancel", end);
+      c.addEventListener("wheel", (e) => {
+        if (!this.img) return;
+        e.preventDefault();
+        const p = this.toCanvasPoint(e);
+        this.setZoom(this.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), p.x, p.y);
+        this.emit("edit");
+      }, { passive: false });
+    }
+  };
+
+  // ../a9/js/themes.js
+  var GALLERY = [
+    { id: "azul", name: "Azul noturno", stops: ["#1b5cc4", "#0a1630"], accent: "#35d0ff", pattern: "grid" },
+    { id: "violeta", name: "Violeta", stops: ["#7a3fd1", "#1b1240"], accent: "#c9a4ff", pattern: "rings" },
+    { id: "verde", name: "Verde neon", stops: ["#14a37a", "#06201f"], accent: "#7dffcf", pattern: "diag" },
+    { id: "por", name: "P\xF4r do sol", stops: ["#ff6b4a", "#3a1450"], accent: "#ffd6a0", pattern: "rings" },
+    { id: "grafite", name: "Grafite", stops: ["#3b4352", "#0b0e14"], accent: "#9fb4d6", pattern: "grid" },
+    { id: "ciano", name: "Gelo", stops: ["#2cc7e8", "#0b2b4d"], accent: "#ffffff", pattern: "diag" }
+  ];
+  function renderTheme(def, w = 480, h = 640) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, w * 0.6, h);
+    g.addColorStop(0, def.stops[0]);
+    g.addColorStop(1, def.stops[1]);
+    x.fillStyle = g;
+    x.fillRect(0, 0, w, h);
+    const unit = Math.min(w, h);
+    x.strokeStyle = "rgba(255,255,255,.07)";
+    x.lineWidth = Math.max(1, unit / 240);
+    if (def.pattern === "grid") {
+      const step = unit / 10;
+      for (let i = 0; i <= w; i += step) {
+        x.beginPath();
+        x.moveTo(i, 0);
+        x.lineTo(i, h);
+        x.stroke();
+      }
+      for (let j = 0; j <= h; j += step) {
+        x.beginPath();
+        x.moveTo(0, j);
+        x.lineTo(w, j);
+        x.stroke();
+      }
+    } else if (def.pattern === "rings") {
+      for (let r = unit * 0.15; r < unit * 1.2; r += unit * 0.12) {
+        x.beginPath();
+        x.arc(w * 0.75, h * 0.25, r, 0, Math.PI * 2);
+        x.stroke();
+      }
+    } else if (def.pattern === "diag") {
+      for (let i = -h; i < w; i += unit / 8) {
+        x.beginPath();
+        x.moveTo(i, h);
+        x.lineTo(i + h, 0);
+        x.stroke();
+      }
+    }
+    const glow = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, unit * 0.45);
+    glow.addColorStop(0, "rgba(255,255,255,.16)");
+    glow.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = glow;
+    x.fillRect(0, 0, w, h);
+    x.fillStyle = "#ffffff";
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    x.font = `800 ${unit * 0.3}px system-ui, sans-serif`;
+    x.fillText("A9", w / 2, h / 2);
+    x.fillStyle = def.accent;
+    x.fillRect(w / 2 - unit * 0.1, h / 2 + unit * 0.2, unit * 0.2, Math.max(3, unit * 0.012));
+    return c.toDataURL("image/jpeg", 0.9);
+  }
+
+  // ../a9/js/camera.js
+  var CameraError = class extends Error {
+    constructor(code, message) {
+      super(message);
+      this.code = code;
+    }
+  };
+  var Camera = class {
+    constructor(video) {
+      this.video = video;
+      this.stream = null;
+      this.facing = "environment";
+    }
+    get active() {
+      return !!this.stream;
+    }
+    async start() {
+      if (!window.isSecureContext) throw new CameraError("insecure", "A c\xE2mera s\xF3 funciona em HTTPS ou localhost.");
+      if (!navigator.mediaDevices?.getUserMedia) throw new CameraError("unsupported", "Este navegador n\xE3o oferece acesso \xE0 c\xE2mera.");
+      this.stop();
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: this.facing }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false
+        });
+      } catch (e) {
+        const embedded2 = window.self !== window.top;
+        if (embedded2 && (e.name === "NotAllowedError" || e.name === "SecurityError")) throw new CameraError("embedded", "Esta janela de visualiza\xE7\xE3o n\xE3o libera a c\xE2mera. Abra o app direto pelo endere\xE7o HTTPS, no Chrome do celular.");
+        if (e.name === "NotAllowedError" || e.name === "SecurityError") throw new CameraError("denied", "Permiss\xE3o da c\xE2mera negada. Libere em Configura\xE7\xF5es do site no Chrome.");
+        if (e.name === "NotFoundError" || e.name === "OverconstrainedError") throw new CameraError("nodevice", "Nenhuma c\xE2mera encontrada.");
+        throw new CameraError("error", "N\xE3o foi poss\xEDvel abrir a c\xE2mera (" + (e.name || "erro") + ").");
+      }
+      this.video.srcObject = this.stream;
+      await this.video.play().catch(() => {
+      });
+    }
+    stop() {
+      this.stream?.getTracks().forEach((t) => t.stop());
+      this.stream = null;
+      this.video.srcObject = null;
+    }
+    async flip() {
+      this.facing = this.facing === "environment" ? "user" : "environment";
+      await this.start();
+    }
+    capture() {
+      const v = this.video;
+      if (!this.active || !v.videoWidth) return Promise.resolve(null);
+      const c = document.createElement("canvas");
+      c.width = v.videoWidth;
+      c.height = v.videoHeight;
+      c.getContext("2d").drawImage(v, 0, 0);
+      return new Promise((resolve) => c.toBlob(resolve, "image/jpeg", 0.92));
+    }
+  };
+
+  // ../a9/js/bluetooth.js
+  var SIG = {
+    battery: "battery_service",
+    batteryLevel: "battery_level",
+    deviceInfo: "device_information",
+    manufacturer: "manufacturer_name_string",
+    model: "model_number_string",
+    firmware: "firmware_revision_string"
+  };
+  var ProtocolUnavailableError = class extends Error {
+    constructor() {
+      super("Protocolo do A9 Pro ainda n\xE3o identificado. Nada \xE9 enviado ao estojo.");
+      this.name = "ProtocolUnavailableError";
+    }
+  };
+  var A9Protocol = class {
+    constructor() {
+    }
+    async sendImage() {
+      throw new ProtocolUnavailableError();
+    }
+    async sendTheme() {
+      throw new ProtocolUnavailableError();
+    }
+    async onCameraButton() {
+      throw new ProtocolUnavailableError();
+    }
+  };
+  var BluetoothLayer = class extends EventTarget {
+    constructor() {
+      super();
+      this.state = "idle";
+      this.device = null;
+      this.server = null;
+      this.info = {};
+      this.battery = null;
+      this.protocol = null;
+      this.demo = false;
+      this.simBattery = { case: 76, left: 82, right: 79 };
+      this.log = [];
+      this.lastError = "";
+    }
+    get supported() {
+      return "bluetooth" in navigator;
+    }
+    get secure() {
+      return window.isSecureContext;
+    }
+    get connected() {
+      return this.state === "connected";
+    }
+    get mode() {
+      return !this.connected ? "off" : this.demo ? "sim" : "live";
+    }
+    // Demonstração visual. Não abre Bluetooth, não fala com nenhum aparelho e todos os valores são fictícios.
+    startDemo() {
+      this.demo = true;
+      this.device = { name: "A9 Pro (simulado)", id: "simulado" };
+      this.info = { manufacturer: "simulado", model: "A9 Pro (simulado)", firmware: "simulado" };
+      this.battery = null;
+      this.protocol = null;
+      this.note("Modo demonstra\xE7\xE3o iniciado. N\xE3o existe dispositivo real conectado.");
+      this.change("connected");
+    }
+    note(text) {
+      this.log.unshift({ at: Date.now(), text });
+      this.log.length = Math.min(this.log.length, 30);
+      this.change();
+    }
+    change(state) {
+      if (state) this.state = state;
+      this.dispatchEvent(new Event("change"));
+    }
+    // O Chrome mostra o seletor de dispositivos; o app não tem acesso à lista antes da escolha.
+    async scan() {
+      if (!this.supported) throw new Error("Web Bluetooth n\xE3o est\xE1 dispon\xEDvel neste navegador. Use o Chrome no Android.");
+      if (!this.secure) throw new Error("Bluetooth exige HTTPS.");
+      this.lastError = "";
+      this.change("scanning");
+      this.note("Abrindo o seletor de dispositivos do Chrome\u2026");
+      let device;
+      try {
+        device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: [SIG.battery, SIG.deviceInfo]
+        });
+      } catch (e) {
+        this.change("idle");
+        if (e.name === "NotFoundError") {
+          this.note("Nenhum dispositivo escolhido.");
+          return null;
+        }
+        this.lastError = e.message;
+        this.note("Erro ao procurar: " + e.message);
+        throw e;
+      }
+      this.note(`Dispositivo escolhido: ${device.name || "sem nome"}`);
+      return this.connect(device);
+    }
+    async connect(device) {
+      this.demo = false;
+      this.device = device;
+      this.info = {};
+      this.battery = null;
+      device.removeEventListener("gattserverdisconnected", this.onDrop);
+      this.onDrop = () => {
+        this.server = null;
+        this.battery = null;
+        this.protocol = null;
+        this.note("Dispositivo desconectado.");
+        this.change("idle");
+      };
+      device.addEventListener("gattserverdisconnected", this.onDrop);
+      this.change("connecting");
+      try {
+        this.server = await device.gatt.connect();
+      } catch (e) {
+        this.lastError = e.message;
+        this.note("Falha ao conectar: " + e.message);
+        this.change("error");
+        throw e;
+      }
+      this.note("Conex\xE3o GATT estabelecida.");
+      await this.readStandardInfo();
+      this.protocol = new A9Protocol(this.server);
+      this.change("connected");
+      return device;
+    }
+    // Leituras opcionais: só funcionam se o dispositivo expõe os serviços padrão.
+    async readStandardInfo() {
+      try {
+        const svc = await this.server.getPrimaryService(SIG.battery);
+        const ch = await svc.getCharacteristic(SIG.batteryLevel);
+        this.battery = (await ch.readValue()).getUint8(0);
+        this.note(`Bateria lida do dispositivo: ${this.battery}%`);
+      } catch {
+        this.note("O dispositivo n\xE3o exp\xF5e o servi\xE7o padr\xE3o de bateria.");
+      }
+      try {
+        const svc = await this.server.getPrimaryService(SIG.deviceInfo);
+        const dec = new TextDecoder();
+        for (const [key, uuid] of [["manufacturer", SIG.manufacturer], ["model", SIG.model], ["firmware", SIG.firmware]]) {
+          try {
+            this.info[key] = dec.decode(await (await svc.getCharacteristic(uuid)).readValue());
+          } catch {
+          }
+        }
+      } catch {
+        this.note("O dispositivo n\xE3o exp\xF5e o servi\xE7o padr\xE3o de informa\xE7\xF5es.");
+      }
+    }
+    disconnect() {
+      if (this.demo) {
+        this.demo = false;
+        this.device = null;
+        this.info = {};
+        this.note("Demonstra\xE7\xE3o encerrada.");
+        this.change("idle");
+        return;
+      }
+      if (this.device?.gatt?.connected) this.device.gatt.disconnect();
+      else this.onDrop?.();
+    }
+    async sendTheme(theme) {
+      if (!this.protocol) throw new ProtocolUnavailableError();
+      return this.protocol.sendTheme(theme);
+    }
+  };
+  var bt = new BluetoothLayer();
+
+  // ../a9/js/main.js
+  var VERSION = "0.4.0";
+  var embedded = window.self !== window.top;
+  function saveFile(blob, name) {
+    if (embedded) return toast("Download bloqueado nesta janela de visualiza\xE7\xE3o. No app instalado a foto vai para Downloads.");
+    download(blob, name);
+    toast("Foto salva em Downloads.", "ok");
+  }
+  var esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var VIEWS = ["home", "display", "camera", "apps", "bluetooth", "settings"];
+  function route() {
+    const name = location.hash.replace("#/", "");
+    const view = VIEWS.includes(name) ? name : "home";
+    $$(".view").forEach((v) => v.hidden = v.dataset.view !== view);
+    $$("[data-nav]").forEach((a) => a.dataset.nav === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    if (view !== "camera") stopCamera();
+    if (view === "display") refreshDisplay();
+    if (view === "settings") renderSettings();
+    if (view === "apps") renderApps();
+    if (view === "camera") renderCaseCard();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+  var activeTheme = null;
+  async function loadActiveTheme() {
+    const id = prefs.get().activeThemeId;
+    activeTheme = id ? await themes.get(id).catch(() => null) : null;
+    paintCases();
+  }
+  function paintCases() {
+    const p = PRESETS[prefs.get().preset] || PRESETS.portrait34;
+    document.documentElement.style.setProperty("--ar", `${p.w} / ${p.h}`);
+    $$("[data-case-screen]").forEach((el) => {
+      el.style.backgroundImage = activeTheme ? `url("${activeTheme.image}")` : "";
+      if (activeTheme) el.removeAttribute("data-empty");
+      else el.setAttribute("data-empty", "");
+    });
+  }
+  var MODE_TEXT = {
+    off: { badge: "Desconectado", conn: "Desconectado" },
+    sim: { badge: "Simulado", conn: "Conectado (simula\xE7\xE3o)" },
+    live: { badge: "Conectado", conn: "Conectado via Bluetooth LE" }
+  };
+  function ringHtml(value, label, { dashed = false } = {}) {
+    const has = value != null;
+    return `<div class="ring ${dashed || !has ? "dashed" : ""}"><div class="dial">
+    <svg viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="15.9155"/><circle class="val" cx="18" cy="18" r="15.9155" stroke-dasharray="${has ? value : 0} 100"/></svg>
+    <b>${has ? `${value}<small>%</small>` : "\u2014"}</b></div><span>${label}</span></div>`;
+  }
+  function renderConnection() {
+    const mode = bt.mode;
+    const s = bt.state;
+    const badge = $("#modeBadge");
+    badge.className = "badge " + mode;
+    badge.lastElementChild.textContent = MODE_TEXT[mode].badge;
+    const busy = s === "scanning" || s === "connecting";
+    $("#connText").textContent = busy ? s === "scanning" ? "Procurando\u2026" : "Conectando\u2026" : s === "error" ? "Erro de conex\xE3o" : MODE_TEXT[mode].conn;
+    $("#connDot").className = "dot " + (mode === "live" ? "on" : mode === "sim" ? "sim" : busy ? "busy" : s === "error" ? "err" : "");
+    $("#deviceName").textContent = mode === "off" ? "A9 Pro" : bt.device.name || "Dispositivo sem nome";
+    $("#deviceSub").textContent = { off: "Conecte o estojo para ver o estado dele aqui.", sim: "Demonstra\xE7\xE3o: nenhum aparelho real est\xE1 conectado e todos os valores s\xE3o fict\xEDcios.", live: "Dispositivo real conectado. O protocolo do A9 Pro ainda n\xE3o \xE9 conhecido: nenhum comando \xE9 enviado." }[mode];
+    $("#heroTag").hidden = mode !== "sim";
+    const tag = $("#batteryTag");
+    const rings = $("#rings");
+    rings.classList.remove("single");
+    if (mode === "sim") {
+      const b = bt.simBattery;
+      rings.innerHTML = ringHtml(b.case, "Estojo") + ringHtml(b.left, "Fone E") + ringHtml(b.right, "Fone D");
+      tag.textContent = "Simulado";
+      tag.className = "tag sim-tag";
+      $("#batteryNote").textContent = "Valores fict\xEDcios de demonstra\xE7\xE3o.";
+    } else if (mode === "live" && bt.battery != null) {
+      rings.classList.add("single");
+      rings.innerHTML = ringHtml(bt.battery, "Dispositivo");
+      tag.textContent = "Lido do dispositivo";
+      tag.className = "tag real";
+      $("#batteryNote").textContent = "Servi\xE7o padr\xE3o de bateria do Bluetooth.";
+    } else if (mode === "live") {
+      rings.innerHTML = ringHtml(null, "Estojo") + ringHtml(null, "Fone E") + ringHtml(null, "Fone D");
+      tag.textContent = "Indispon\xEDvel";
+      tag.className = "tag muted-tag";
+      $("#batteryNote").textContent = "Este dispositivo n\xE3o informa a bateria pelo servi\xE7o padr\xE3o.";
+    } else {
+      rings.innerHTML = ringHtml(null, "Estojo") + ringHtml(null, "Fone E") + ringHtml(null, "Fone D");
+      tag.textContent = "Sem dados";
+      tag.className = "tag muted-tag";
+      $("#batteryNote").textContent = "Conecte um dispositivo ou entre no modo demonstra\xE7\xE3o.";
+    }
+    $("#connectBtn span").textContent = mode !== "off" ? "Desconectar" : busy ? "Aguarde\u2026" : "Conectar dispositivo";
+    $("#connectBtn").disabled = busy;
+    $("#manageLink").hidden = mode === "off";
+    renderBluetoothView();
+    renderCaseCard();
+    if (!$('[data-view="apps"]').hidden) renderApps();
+    if (!$('[data-view="settings"]').hidden) renderSettings();
+  }
+  var sheet = $("#sheet");
+  function openSheet() {
+    $("#sheetText").textContent = "Escolha como conectar.";
+    $("#radar").className = "radar idle";
+    $("#sheetReal").disabled = !bt.supported || !bt.secure;
+    $("#sheetReal").querySelector("span").textContent = !bt.supported ? "Bluetooth indispon\xEDvel neste navegador" : !bt.secure ? "Bluetooth exige HTTPS" : "Procurar via Bluetooth";
+    $("#sheetDemo").disabled = false;
+    sheet.hidden = false;
+  }
+  var closeSheet = () => sheet.hidden = true;
+  sheet.addEventListener("click", (e) => {
+    if (e.target === sheet) closeSheet();
+  });
+  $("#sheetClose").addEventListener("click", closeSheet);
+  $("#sheetReal").addEventListener("click", async () => {
+    $("#radar").className = "radar";
+    $("#sheetText").textContent = "Abrindo a lista de dispositivos do Chrome\u2026";
+    try {
+      const d = await bt.scan();
+      closeSheet();
+      if (d) toast("Conectado a " + (d.name || "dispositivo sem nome"), "ok");
+    } catch (e) {
+      closeSheet();
+      toast("N\xE3o foi poss\xEDvel conectar: " + e.message, "error");
+    }
+  });
+  $("#sheetDemo").addEventListener("click", async () => {
+    $("#radar").className = "radar demo";
+    $("#sheetReal").disabled = true;
+    $("#sheetDemo").disabled = true;
+    for (const t of ["Iniciando simula\xE7\xE3o\u2026", "Pareando estojo simulado\u2026", "Pronto."]) {
+      $("#sheetText").textContent = t;
+      await sleep(800);
+    }
+    bt.startDemo();
+    closeSheet();
+    toast("Modo demonstra\xE7\xE3o ligado. Nenhum aparelho real foi conectado.");
+  });
+  function connectFlow() {
+    if (bt.mode !== "off") return bt.disconnect();
+    openSheet();
+  }
+  $("#connectBtn").addEventListener("click", connectFlow);
+  $("#scanBtn").addEventListener("click", openSheet);
+  $("#modeBadge").addEventListener("click", () => bt.mode === "off" ? openSheet() : location.hash = "#/bluetooth");
+  $("#disconnectBtn").addEventListener("click", () => bt.disconnect());
+  bt.addEventListener("change", renderConnection);
+  function renderBluetoothView() {
+    const mode = bt.mode;
+    const banner = $("#btBanner");
+    if (bt.state === "error") {
+      banner.className = "mode-banner err";
+      banner.textContent = "Erro: " + bt.lastError;
+    } else if (mode === "live") {
+      banner.className = "mode-banner live";
+      banner.innerHTML = "<strong>Modo conectado.</strong> H\xE1 uma conex\xE3o Bluetooth LE real, mas nenhum comando do A9 Pro \xE9 enviado.";
+    } else if (mode === "sim") {
+      banner.className = "mode-banner sim";
+      banner.innerHTML = "<strong>Modo demonstra\xE7\xE3o.</strong> N\xE3o existe conex\xE3o real. Bateria, nome e firmware s\xE3o simulados.";
+    } else {
+      banner.className = "mode-banner off";
+      banner.innerHTML = !bt.secure ? "Bluetooth real exige HTTPS." : !bt.supported ? "Este navegador n\xE3o tem Web Bluetooth (use o Chrome no Android). O modo demonstra\xE7\xE3o continua dispon\xEDvel." : "<strong>Desconectado.</strong> Escolha Bluetooth real ou o modo demonstra\xE7\xE3o.";
+    }
+    $("#scanBtn").hidden = mode !== "off";
+    $("#scanBtn").disabled = bt.state === "scanning" || bt.state === "connecting";
+    $("#disconnectBtn").hidden = mode === "off";
+    const rows = [
+      ["Modo", { off: "Desconectado", sim: "Demonstra\xE7\xE3o (simulado)", live: "Conectado (real)" }[mode]],
+      ["Web Bluetooth", bt.supported ? "Dispon\xEDvel" : "Indispon\xEDvel"],
+      ["Conex\xE3o segura", bt.secure ? "Sim (HTTPS)" : "N\xE3o"]
+    ];
+    if (bt.device) rows.push(["Nome", bt.device.name || "sem nome"], ["ID", bt.device.id?.slice(0, 18) || "\u2014"]);
+    if (bt.info.manufacturer) rows.push(["Fabricante", bt.info.manufacturer]);
+    if (bt.info.model) rows.push(["Modelo", bt.info.model]);
+    if (bt.info.firmware) rows.push(["Firmware", bt.info.firmware]);
+    $("#btInfo").innerHTML = rows.map(([k, v]) => `<li><span>${k}</span><span>${esc(v)}</span></li>`).join("");
+    $("#btLog").innerHTML = bt.log.map((l) => `<li><time>${new Date(l.at).toLocaleTimeString("pt-BR")}</time>${esc(l.text)}</li>`).join("");
+    $("#btLogEmpty").hidden = bt.log.length > 0;
+  }
+  var APPS = [
+    { id: "camera", name: "C\xE2mera remota", icon: "camera", status: "proto", route: "#/camera", desc: "Mostra a c\xE2mera do celular no display do estojo e dispara a foto pelos bot\xF5es do estojo." },
+    { id: "gallery", name: "Fotos no display", icon: "image", status: "concept", desc: "Passa suas fotos favoritas na tela do estojo." },
+    { id: "clock", name: "Rel\xF3gio", icon: "clock", status: "concept", desc: "Hora e data no display do estojo." },
+    { id: "timer", name: "Cron\xF4metro", icon: "timer", status: "concept", desc: "Cron\xF4metro e contagem regressiva no estojo." }
+  ];
+  var installing = /* @__PURE__ */ new Set();
+  var isInstalled = (id) => prefs.get().installedApps.includes(id);
+  function renderApps() {
+    const mode = bt.mode;
+    $("#appsStatus").innerHTML = {
+      off: `<div class="row between"><div><strong class="h">Estojo n\xE3o conectado</strong><p class="muted small">Conecte para instalar apps.</p></div><button class="btn primary small" data-act="connect">Conectar</button></div>`,
+      sim: `<div class="row between"><div><strong class="h">A9 Pro (simulado)</strong><p class="muted small">Instala\xE7\xF5es simuladas. Nada \xE9 gravado em aparelho real.</p></div><span class="tag sim-tag">Simulado</span></div>`,
+      live: `<div class="row between"><div><strong class="h">${esc(bt.device.name || "Dispositivo")}</strong><p class="muted small">Conectado, mas a instala\xE7\xE3o real n\xE3o existe: protocolo desconhecido.</p></div><span class="tag real">Real</span></div>`
+    }[mode];
+    $("#appsGrid").innerHTML = APPS.map((a) => {
+      const inst = isInstalled(a.id);
+      const busy = installing.has(a.id);
+      const status = a.status === "proto" ? `<span class="tag real">Funciona no celular</span>` : `<span class="tag muted-tag">Conceito</span>`;
+      let actions;
+      if (busy) actions = `<div class="progress"><i id="prog-${a.id}"></i></div>`;
+      else if (mode === "off") actions = `<div class="app-actions"><button class="btn secondary" data-act="connect">${inst ? "Conectar para abrir" : "Conectar para instalar"}</button></div>`;
+      else if (mode === "live") actions = `<div class="app-actions"><button class="btn secondary" disabled>Instala\xE7\xE3o indispon\xEDvel</button></div>`;
+      else if (inst) actions = `<div class="app-actions"><button class="btn primary" data-act="open" data-app="${a.id}">Abrir</button><button class="btn ghost" data-act="remove" data-app="${a.id}">Remover</button></div>`;
+      else actions = `<div class="app-actions"><button class="btn neon" data-act="install" data-app="${a.id}">Instalar no estojo (simula\xE7\xE3o)</button></div>`;
+      return `<article class="app ${inst && mode === "sim" ? "installed" : ""}">
+      <div class="app-ico"><svg class="icon"><use href="#i-${a.icon}"/></svg></div>
+      <div><h4>${esc(a.name)} ${inst && mode === "sim" ? '<span class="tag real">Instalado</span>' : ""}</h4><p>${esc(a.desc)}</p><div class="row" style="margin-top:8px">${status}</div></div>
+      ${actions}</article>`;
+    }).join("");
+  }
+  async function installApp(id) {
+    installing.add(id);
+    renderApps();
+    for (let p = 0; p <= 100; p += 5) {
+      const bar = $("#prog-" + id);
+      if (bar) bar.style.width = p + "%";
+      await sleep(110);
+    }
+    installing.delete(id);
+    const cur = prefs.get().installedApps;
+    prefs.set({ installedApps: [.../* @__PURE__ */ new Set([...cur, id])] });
+    renderApps();
+    toast(`${APPS.find((a) => a.id === id).name} instalado (simula\xE7\xE3o).`, "ok");
+  }
+  $('[data-view="apps"]').addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    const id = b.dataset.app;
+    if (b.dataset.act === "connect") openSheet();
+    if (b.dataset.act === "install") installApp(id);
+    if (b.dataset.act === "remove") {
+      prefs.set({ installedApps: prefs.get().installedApps.filter((x) => x !== id) });
+      renderApps();
+      toast("App removido (simula\xE7\xE3o).");
+    }
+    if (b.dataset.act === "open") {
+      const app = APPS.find((a) => a.id === id);
+      if (app.route) location.hash = app.route;
+      else toast("Este app \xE9 s\xF3 um conceito e ainda n\xE3o tem fun\xE7\xF5es.");
+    }
+  });
+  var editor = new ImageEditor($("#editorCanvas"));
+  var work = { name: "", savedId: null, dirty: false };
+  function renderPresetChips() {
+    const cur = prefs.get().preset;
+    $("#presetChips").innerHTML = Object.entries(PRESETS).map(([k, p]) => `<button class="chip" data-preset="${k}" aria-pressed="${k === cur}">${p.label}</button>`).join("");
+  }
+  $("#presetChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-preset]");
+    if (!b) return;
+    prefs.set({ preset: b.dataset.preset });
+  });
+  var editorPreset = null;
+  function applyPreset() {
+    const key = prefs.get().preset;
+    const p = PRESETS[key] || PRESETS.portrait34;
+    if (editorPreset !== key) {
+      editorPreset = key;
+      editor.setAspect(p.w, p.h);
+      if (editor.img) work.dirty = true;
+    }
+    $$(".theme-item .thumb, #galleryGrid .thumb").forEach((t) => t.style.aspectRatio = `${p.w} / ${p.h}`);
+    renderPresetChips();
+    paintCases();
+  }
+  prefs.addEventListener("change", () => {
+    applyPreset();
+    applyPrefsToUi();
+    if (!$('[data-view="display"]').hidden) renderGallery();
+  });
+  editor.addEventListener("zoom", () => $("#zoomRange").value = editor.zoom);
+  editor.addEventListener("edit", () => work.dirty = true);
+  $("#zoomRange").addEventListener("input", (e) => {
+    editor.setZoom(parseFloat(e.target.value));
+    work.dirty = true;
+  });
+  $("#resetEdit").addEventListener("click", () => editor.reset());
+  $("#photoInput").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return toast("Escolha um arquivo de imagem.", "error");
+    try {
+      await editor.load(file);
+      Object.assign(work, { name: "Foto de " + formatDate(Date.now()), savedId: null, dirty: true });
+      $("#themeMsg").textContent = "Foto carregada. Ajuste e toque em Aplicar tema.";
+    } catch {
+      toast("N\xE3o consegui abrir essa imagem.", "error");
+    }
+  });
+  function renderGallery() {
+    const p = PRESETS[prefs.get().preset];
+    $("#galleryGrid").innerHTML = GALLERY.map((g) => {
+      const url = renderTheme(g, 120, Math.round(120 * p.h / p.w));
+      return `<div class="theme-item"><button class="thumb" data-gallery="${g.id}" style="background-image:url('${url}');aspect-ratio:${p.w} / ${p.h}" aria-label="${esc(g.name)}"></button><span>${esc(g.name)}</span></div>`;
+    }).join("");
+  }
+  $("#galleryGrid").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-gallery]");
+    if (!b) return;
+    const def = GALLERY.find((g) => g.id === b.dataset.gallery);
+    await editor.load(renderTheme(def, editor.W, editor.H));
+    Object.assign(work, { name: def.name, savedId: null, dirty: true });
+    $("#themeMsg").textContent = `Tema "${def.name}" carregado. Toque em Aplicar tema.`;
+  });
+  async function persistCurrent() {
+    if (!editor.img) {
+      toast("Escolha uma foto ou um tema antes.", "error");
+      return null;
+    }
+    if (work.savedId && !work.dirty) return themes.get(work.savedId);
+    const rec = { id: uid(), name: work.name || "Tema", image: editor.export(), thumb: thumbFrom(editor.c), preset: prefs.get().preset, createdAt: Date.now() };
+    await themes.put(rec);
+    Object.assign(work, { savedId: rec.id, dirty: false });
+    return rec;
+  }
+  $("#saveThemeBtn").addEventListener("click", async () => {
+    try {
+      const rec = await persistCurrent();
+      if (rec) {
+        toast("Tema salvo em Meus temas.", "ok");
+        await renderSaved();
+      }
+    } catch {
+      toast("N\xE3o foi poss\xEDvel salvar (armazenamento cheio?).", "error");
+    }
+  });
+  $("#applyThemeBtn").addEventListener("click", async () => {
+    try {
+      const rec = await persistCurrent();
+      if (rec) await applyTheme(rec);
+    } catch {
+      toast("N\xE3o foi poss\xEDvel aplicar o tema.", "error");
+    }
+  });
+  async function applyTheme(rec) {
+    prefs.set({ activeThemeId: rec.id });
+    activeTheme = rec;
+    paintCases();
+    await history.put({ id: uid(), themeId: rec.id, name: rec.name, thumb: rec.thumb, createdAt: Date.now(), target: "preview" });
+    $("#themeMsg").textContent = "Tema aplicado na pr\xE9via do app. N\xE3o foi enviado ao estojo: o protocolo do A9 Pro ainda n\xE3o \xE9 conhecido.";
+    toast("Tema aplicado na pr\xE9via do app.", "ok");
+    await Promise.all([renderSaved(), renderHistory()]);
+  }
+  async function renderSaved() {
+    const list = await themes.all();
+    const active = prefs.get().activeThemeId;
+    const p = PRESETS[prefs.get().preset];
+    $("#savedEmpty").hidden = list.length > 0;
+    $("#savedGrid").innerHTML = list.map((t) => `
+    <div class="theme-item">
+      <button class="thumb ${t.id === active ? "active" : ""}" data-open="${t.id}" style="background-image:url('${t.thumb}');aspect-ratio:${p.w} / ${p.h}" aria-label="Abrir ${esc(t.name)}"></button>
+      <span>${esc(t.name)}</span>
+      <div class="theme-actions"><button class="btn secondary" data-apply="${t.id}">Aplicar</button><button class="btn secondary" data-del="${t.id}" aria-label="Excluir ${esc(t.name)}">\u2715</button></div>
+    </div>`).join("");
+  }
+  $("#savedGrid").addEventListener("click", async (e) => {
+    const open = e.target.closest("[data-open]"), apply = e.target.closest("[data-apply]"), del = e.target.closest("[data-del]");
+    if (open) {
+      const t = await themes.get(open.dataset.open);
+      await editor.load(t.image);
+      Object.assign(work, { name: t.name, savedId: t.id, dirty: false });
+    } else if (apply) {
+      await applyTheme(await themes.get(apply.dataset.apply));
+    } else if (del) {
+      const id = del.dataset.del;
+      await themes.remove(id);
+      if (prefs.get().activeThemeId === id) {
+        prefs.set({ activeThemeId: null });
+        activeTheme = null;
+        paintCases();
+      }
+      if (work.savedId === id) work.savedId = null;
+      await renderSaved();
+      toast("Tema exclu\xEDdo.");
+    }
+  });
+  async function renderHistory() {
+    const list = (await history.all()).slice(0, 30);
+    $("#historyEmpty").hidden = list.length > 0;
+    $("#clearHistory").hidden = list.length === 0;
+    $("#historyList").innerHTML = list.map((h) => `
+    <li><img src="${h.thumb}" alt=""><div><strong>${esc(h.name)}</strong><small>${formatDate(h.createdAt)} \xB7 s\xF3 na pr\xE9via do app</small></div></li>`).join("");
+  }
+  $("#clearHistory").addEventListener("click", async () => {
+    await history.clear();
+    renderHistory();
+  });
+  async function refreshDisplay() {
+    applyPreset();
+    renderGallery();
+    await Promise.all([renderSaved(), renderHistory()]);
+    if (!editor.img && activeTheme) {
+      await editor.load(activeTheme.image);
+      Object.assign(work, { name: activeTheme.name, savedId: activeTheme.id, dirty: false });
+    }
+  }
+  var cam = new Camera($("#camVideo"));
+  var photos = [];
+  var counting = null;
+  var TIMERS = [0, 3, 5, 10];
+  function renderTimerChips() {
+    const cur = prefs.get().timer;
+    $("#timerChips").innerHTML = TIMERS.map((t) => `<button class="chip" data-timer="${t}" aria-pressed="${t === cur}">${t === 0 ? "Sem timer" : t + " s"}</button>`).join("");
+    $("#simTimerLabel").textContent = cur === 0 ? "Sem timer" : cur + " s";
+    renderHud?.();
+  }
+  $("#timerChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-timer]");
+    if (b) prefs.set({ timer: Number(b.dataset.timer) });
+  });
+  function renderCaseCard() {
+    const unlocked = bt.mode === "sim" && isInstalled("camera");
+    $("#caseCard").classList.toggle("locked", !unlocked);
+    $("#caseInstallBtn").hidden = unlocked;
+    $("#caseHint").textContent = unlocked ? "O app C\xE2mera remota (simulado) est\xE1 instalado. Estes bot\xF5es imitam o estojo; o estojo real ainda n\xE3o controla o app." : bt.mode === "live" ? "Dispositivo real conectado, mas a instala\xE7\xE3o de apps no estojo n\xE3o existe: protocolo desconhecido." : "Para ver a pr\xE9via no estojo, conecte (modo demonstra\xE7\xE3o) e instale o app C\xE2mera remota.";
+    $("#caseInstallBtn").hidden = unlocked || bt.mode === "live";
+    syncCaseVideo();
+  }
+  function syncCaseVideo() {
+    const v = $("#caseVideo");
+    const show = bt.mode === "sim" && isInstalled("camera") && cam.active;
+    v.srcObject = show ? cam.stream : null;
+    if (show) v.play().catch(() => {
+    });
+    $(".cam-screen").classList.toggle("on", show);
+    $("#caseOff").textContent = cam.active ? "Aguardando app" : "C\xE2mera desligada";
+  }
+  function renderHud() {
+    const t = prefs.get().timer;
+    $("#hudFacing").textContent = cam.facing === "environment" ? "TRASEIRA" : "FRONTAL";
+    $("#hudTimer").textContent = t ? t + " S" : "SEM TIMER";
+    $("#camHud").hidden = !cam.active;
+  }
+  function setCamUi(on, msg) {
+    $("#camHud").hidden = !on;
+    renderHud();
+    syncCaseVideo();
+    $("#camEmpty").hidden = on;
+    $("#camToggle").textContent = on ? "Desligar c\xE2mera" : "Ligar c\xE2mera";
+    if (msg) $("#camMsg").textContent = msg;
+  }
+  async function startCamera() {
+    try {
+      await cam.start();
+      setCamUi(true, cam.facing === "environment" ? "C\xE2mera traseira ligada." : "C\xE2mera frontal ligada.");
+    } catch (e) {
+      setCamUi(false, e.message);
+      toast(e.message, "error");
+    }
+  }
+  function stopCamera() {
+    cancelCountdown();
+    if (cam.active) {
+      cam.stop();
+      setCamUi(false, "C\xE2mera desligada.");
+    }
+  }
+  $("#camToggle").addEventListener("click", () => cam.active ? stopCamera() : startCamera());
+  async function flipCamera() {
+    if (!cam.active) return toast("Ligue a c\xE2mera primeiro.");
+    await cam.flip().then(() => setCamUi(true, cam.facing === "environment" ? "C\xE2mera traseira ligada." : "C\xE2mera frontal ligada.")).catch((e) => toast(e.message, "error"));
+  }
+  $("#camFlip").addEventListener("click", flipCamera);
+  function cancelCountdown() {
+    if (counting) counting.cancelled = true;
+    counting = null;
+    $("#countdown").hidden = true;
+    $("#shutterBtn").classList.remove("counting");
+  }
+  async function shoot() {
+    if (counting) {
+      cancelCountdown();
+      return toast("Temporizador cancelado.");
+    }
+    if (!cam.active) return toast("Ligue a c\xE2mera antes de tirar a foto.", "error");
+    const seconds = prefs.get().timer;
+    if (seconds > 0) {
+      const token = counting = { cancelled: false };
+      $("#shutterBtn").classList.add("counting");
+      for (let n = seconds; n > 0; n--) {
+        const el = $("#countdown");
+        el.textContent = n;
+        el.hidden = false;
+        el.style.animation = "none";
+        void el.offsetWidth;
+        el.style.animation = "";
+        if (prefs.get().haptics) vibrate(40);
+        await sleep(1e3);
+        if (token.cancelled) return;
+      }
+      cancelCountdown();
+    }
+    const blob = await cam.capture();
+    if (!blob) return toast("N\xE3o foi poss\xEDvel capturar a imagem.", "error");
+    const f = $("#flash");
+    f.classList.remove("go");
+    void f.offsetWidth;
+    f.classList.add("go");
+    if (prefs.get().haptics) vibrate(80);
+    const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[-:]/g, "").slice(0, 15).replace("T", "-");
+    const photo = addPhoto(blob, `A9-${stamp}.jpg`);
+    if (prefs.get().autoSavePhotos) saveFile(blob, photo.name);
+    else toast("Foto capturada. Toque em Salvar.", "ok");
+  }
+  $("#shutterBtn").addEventListener("click", shoot);
+  function addPhoto(blob, name) {
+    const photo = { blob, name, url: URL.createObjectURL(blob) };
+    photos.unshift(photo);
+    while (photos.length > 12) URL.revokeObjectURL(photos.pop().url);
+    renderPhotos();
+    return photo;
+  }
+  $("#sysCam").addEventListener("change", (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    const p = addPhoto(f, f.name || "A9-foto.jpg");
+    toast("Foto adicionada.", "ok");
+    if (prefs.get().autoSavePhotos) saveFile(p.blob, p.name);
+  });
+  function renderPhotos() {
+    $("#photosEmpty").hidden = photos.length > 0;
+    const canShare = !!navigator.canShare;
+    $("#photoStrip").innerHTML = photos.map((p, i) => `
+    <div class="photo"><img src="${p.url}" alt="Foto ${esc(p.name)}">
+      <div class="theme-actions"><button class="btn secondary" data-save="${i}" aria-label="Salvar foto">Salvar</button>${canShare ? `<button class="btn secondary" data-share="${i}" aria-label="Compartilhar foto">Enviar</button>` : ""}</div>
+    </div>`).join("");
+  }
+  $("#photoStrip").addEventListener("click", async (e) => {
+    const s = e.target.closest("[data-save]"), sh = e.target.closest("[data-share]");
+    if (s) {
+      const p = photos[+s.dataset.save];
+      saveFile(p.blob, p.name);
+    }
+    if (sh) {
+      const p = photos[+sh.dataset.share];
+      const file = new File([p.blob], p.name, { type: "image/jpeg" });
+      try {
+        if (!navigator.canShare({ files: [file] })) throw new Error("sem suporte");
+        await navigator.share({ files: [file], title: "Foto A9 Smart Control" });
+      } catch (err) {
+        if (err.name !== "AbortError") toast("N\xE3o consegui abrir o compartilhamento. Use Salvar.", "error");
+      }
+    }
+  });
+  $("#simShoot").addEventListener("click", shoot);
+  $("#simFlip").addEventListener("click", flipCamera);
+  $("#simTimer").addEventListener("click", () => {
+    const next = TIMERS[(TIMERS.indexOf(prefs.get().timer) + 1) % TIMERS.length];
+    prefs.set({ timer: next });
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopCamera();
+  });
+  var installEvent = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installEvent = e;
+    $$("[data-install]").forEach((b) => b.hidden = false);
+    $("#installCard").hidden = false;
+  });
+  window.addEventListener("appinstalled", () => {
+    installEvent = null;
+    $$("[data-install]").forEach((b) => b.hidden = true);
+    $("#installCard").hidden = true;
+    toast("App instalado.", "ok");
+  });
+  $$("[data-install]").forEach((b) => b.addEventListener("click", async () => {
+    if (!installEvent) return;
+    installEvent.prompt();
+    await installEvent.userChoice.catch(() => {
+    });
+    installEvent = null;
+    b.hidden = true;
+    $("#installCard").hidden = true;
+  }));
+  var standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  async function renderSettings() {
+    const live = bt.mode === "live";
+    const sim = bt.mode === "sim";
+    const kv = (rows) => rows.map(([k, v]) => `<li><span>${k}</span><span>${esc(v)}</span></li>`).join("");
+    $("#settingsDevice").innerHTML = kv([
+      ["Modo", live ? "Conectado (real)" : sim ? "Demonstra\xE7\xE3o (simulado)" : "Desconectado"],
+      ["Nome", bt.device ? bt.device.name || "sem nome" : "\u2014"],
+      ["Conex\xE3o", live ? "Bluetooth LE ativo" : sim ? "Nenhuma (simulada)" : "Nenhuma"],
+      ["Bateria", live && bt.battery != null ? bt.battery + "% (lida do dispositivo)" : sim ? "Simulada" : "\u2014"],
+      ["Apps instalados", sim || prefs.get().installedApps.length ? prefs.get().installedApps.length + " (simula\xE7\xE3o)" : "0"],
+      ["Fabricante", bt.info.manufacturer || "\u2014"],
+      ["Firmware", bt.info.firmware || "\u2014"],
+      ["Envio de temas ao estojo", "Indispon\xEDvel"]
+    ]);
+    const [t, h] = await Promise.all([themes.all(), history.all()]);
+    $("#settingsData").innerHTML = kv([["Temas salvos", t.length], ["Itens no hist\xF3rico", h.length]]);
+    $("#settingsApp").innerHTML = kv([
+      ["Vers\xE3o", VERSION],
+      ["Instalado como app", standalone() ? "Sim" : "N\xE3o"],
+      ["Funciona offline", "serviceWorker" in navigator && navigator.serviceWorker.controller ? "Sim" : "Ap\xF3s o primeiro carregamento"]
+    ]);
+  }
+  function applyPrefsToUi() {
+    const p = prefs.get();
+    document.documentElement.dataset.motion = p.reduceMotion ? "reduced" : "";
+    $("#prefMotion").checked = p.reduceMotion;
+    $("#prefHaptics").checked = p.haptics;
+    $("#prefAutoSave").checked = p.autoSavePhotos;
+    $("#prefPreset").value = p.preset;
+    $("#autoSaveNote").textContent = p.autoSavePhotos ? "Download autom\xE1tico ligado" : "Download autom\xE1tico desligado";
+    renderTimerChips();
+  }
+  $("#prefPreset").innerHTML = Object.entries(PRESETS).map(([k, p]) => `<option value="${k}">${p.label}</option>`).join("");
+  $("#prefPreset").addEventListener("change", (e) => prefs.set({ preset: e.target.value }));
+  $("#prefMotion").addEventListener("change", (e) => prefs.set({ reduceMotion: e.target.checked }));
+  $("#prefHaptics").addEventListener("change", (e) => prefs.set({ haptics: e.target.checked }));
+  $("#prefAutoSave").addEventListener("change", (e) => prefs.set({ autoSavePhotos: e.target.checked }));
+  $("#resetPrefs").addEventListener("click", () => {
+    prefs.reset();
+    toast("Prefer\xEAncias restauradas.");
+  });
+  $("#clearThemes").addEventListener("click", async () => {
+    if (!confirm("Apagar todos os temas e o hist\xF3rico deste aparelho?")) return;
+    await Promise.all([themes.clear(), history.clear()]);
+    prefs.set({ activeThemeId: null });
+    activeTheme = null;
+    paintCases();
+    renderSettings();
+    toast("Temas apagados.");
+  });
+  applyPrefsToUi();
+  renderPresetChips();
+  renderConnection();
+  loadActiveTheme().finally(route);
+  if (!location.hash) location.hash = "#/home";
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {
+    }));
+  }
+})();
+
+</script>
+
+</body></html>
